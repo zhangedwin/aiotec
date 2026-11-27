@@ -27,7 +27,9 @@
     "target_classes": [
       1
     ],
-    "occluder_classes": [],
+    "occluder_classes": [
+      0
+    ],
     "confidence": 0.4,
     "imgsz": 640,
     "device": "0"
@@ -35,7 +37,8 @@
   "debounce": {
     "enter_s": 10.0,
     "leave_s": 2.0,
-    "require_empty": true
+    "require_empty": true,
+    "occluder_freeze": true
   },
   "wait_next_s": 180.0,
   "evidence": {
@@ -65,5 +68,31 @@
   "schema_version": 3,
   "instance_id": "unconfined",
   "calibrated": true,
-  "note": "算法配置（文件名 = 算法名）：unconfined。由原 camera_compaction_unconfined.json 的实例参数拆出；(camera) 标识与画面尺寸由构造入参给。"
+  "note": "算法配置（文件名 = 算法名）：unconfined。由原 camera_compaction_unconfined.json 的实例参数拆出；(camera) 标识与画面尺寸由构造入参给。",
+  "personnel": {
+    "source": "separate_boxes",
+    "class_id": 0,
+    "confidence": 0.32,
+    "enter_s": 0.65,
+    "leave_s": 1.65,
+    "emit_events": true,
+    "refresh_s": 0.23
+  },
+  "models": {
+    "person": {
+      "weights": "/opt/lab-edge/models/yolo26n_person_coco_rk3588.rknn",
+      "input_wh": [
+        640,
+        384
+      ],
+      "classes": 80,
+      "class_map": {
+        "0": 0
+      },
+      "conf": 0.32,
+      "iou": 0.6,
+      "max_det": 16,
+      "head": "yolo26_raw_ltrb"
+    }
+  }
 }

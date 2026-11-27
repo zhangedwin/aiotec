@@ -1,133 +1,378 @@
 {
+  "schema_version": 3,
+  "instance_id": "ductility",
   "model_id": "ductility_model",
-  "min_confidence": 0.4,
   "experiment_type": "ductility",
-  "roi": [
-    [
-      0.5,
-      0.7
-    ],
-    [
-      0.63,
-      0.7
-    ],
-    [
-      0.63,
-      0.96
-    ],
-    [
-      0.5,
-      0.96
-    ]
-  ],
+  "calibrated": true,
   "roi_rule": "center",
   "min_box_overlap": 0.5,
+  "wait_next_s": 180.0,
+  "max_frame_gap_s": 0.5,
+  "roi": [
+    [
+      0.484375,
+      0.6084558823529411
+    ],
+    [
+      0.8385416666666666,
+      0.5128676470588235
+    ],
+    [
+      0.859375,
+      0.6727941176470589
+    ],
+    [
+      0.49375,
+      0.7628676470588235
+    ]
+  ],
+  "frame_size": [
+    960,
+    544
+  ],
+  "min_confidence": 0.25,
+  "count_unit": "ductility_group",
+  "analysis_fps": 5.0,
+  "evidence": {
+    "session_pre_s": 60.0,
+    "session_post_s": 30.0
+  },
   "detector": {
-    "weights": "/opt/lab-edge/models/ductility_yolo11n_v1_best.rknn",
+    "weights": "/opt/lab-edge/models/ductility_parts_yolo26n_rk3588.rknn",
+    "imgsz": 960,
+    "confidence": 0.25,
     "target_classes": [
       0
     ],
     "occluder_classes": [
       1
-    ],
-    "confidence": 0.4,
-    "imgsz": 640
+    ]
   },
-  "wait_next_s": 180.0,
-  "evidence": {
-    "event_pre_s": 5.0,
-    "event_post_s": 5.0,
-    "session_pre_s": 10.0,
-    "session_post_s": 2.0
-  },
-  "ductility": {
-    "mode": "three_class_stop",
-    "calibrated": true,
-    "scope": "group",
-    "group_size": 3,
-    "classes": {
-      "specimen": [
-        0
+  "models": {
+    "parts": {
+      "weights": "/opt/lab-edge/models/ductility_parts_yolo26n_rk3588.rknn",
+      "input_wh": [
+        960,
+        544
       ],
-      "hand": [
-        1
+      "classes": 4,
+      "class_map": {
+        "0": 0,
+        "1": 1,
+        "2": 2,
+        "3": 3
+      },
+      "conf": 0.25,
+      "iou": 0.6,
+      "max_det": 300,
+      "head": "yolo26_raw_ltrb"
+    },
+    "equipment": {
+      "weights": "/opt/lab-edge/models/ductility_equipment_yolo26n_rk3588.rknn",
+      "input_wh": [
+        640,
+        384
       ],
-      "slider": [
-        2
+      "classes": 1,
+      "class_map": {
+        "0": 5
+      },
+      "conf": 0.4,
+      "iou": 0.6,
+      "max_det": 300,
+      "head": "yolo26_raw_ltrb"
+    },
+    "person": {
+      "weights": "/opt/lab-edge/models/yolo26n_person_coco_rk3588.rknn",
+      "input_wh": [
+        640,
+        384
+      ],
+      "classes": 80,
+      "class_map": {
+        "0": 4
+      },
+      "conf": 0.32,
+      "iou": 0.6,
+      "max_det": 300,
+      "head": "yolo26_raw_ltrb"
+    },
+    "material": {
+      "weights": "/opt/lab-edge/models/ductility_material_yolo26n-seg_rk3588.rknn",
+      "input_wh": [
+        640,
+        384
+      ],
+      "classes": 2,
+      "class_map": {
+        "0": 0,
+        "1": 3
+      },
+      "conf": 0.45,
+      "iou": 0.52,
+      "max_det": 300,
+      "head": "yolo26_raw_ltrb_prototypes",
+      "crop": [
+        456,
+        260,
+        785,
+        455
       ]
-    },
-    "axis": [
-      -0.35,
-      -0.94
-    ],
-    "motion_px": 8.0,
-    "motion_confirm_s": 3.0,
-    "minimum_lane_spacing_px": 12.0,
-    "timing": {
-      "mount_s": 2.0,
-      "break_s": 0.2,
-      "limit_s": 1.0,
-      "clear_s": 1.0,
-      "intact_s": 0.5,
-      "require_clear": false
-    },
-    "stop": {
-      "confirm_s": 10.0,
-      "gap_px": 3.0,
-      "min_after_stretch_s": 5.0,
-      "min_progress_px": 0.0
     }
   },
-  "count_unit": "group_of_three",
   "class_names": {
     "0": "ductility_specimen",
     "1": "hand_or_glove",
-    "2": "slider"
+    "2": "slider",
+    "3": "ductility_mold",
+    "4": "person",
+    "5": "ductility_machine"
   },
-  "roi_calibration": {
-    "method": "真实视频帧统计（D04_20260510135315.mp4 + D04_20260511113431.mp4，1920x1080，各 121 帧抽样）",
-    "specimen_center_x_pct": [
-      0.533,
-      0.552,
-      0.558,
-      0.575,
-      0.591
-    ],
-    "specimen_center_y_pct": [
-      0.738,
-      0.778,
-      0.893,
-      0.909,
-      0.911
-    ],
-    "slider_center_x_pct": [
-      0.551,
-      0.573,
-      0.59,
-      0.591,
-      0.592
-    ],
-    "slider_center_y_pct": [
-      0.77,
-      0.867,
-      0.937,
-      0.938,
-      0.939
-    ],
-    "note": "分位顺序 10/25/50/75/90。试件与滑块都集中在 x 0.53~0.60、y 0.74~0.94；原 ROI（x 0.365~0.635、y 0.025~0.99）过宽，会把画面大部分纳入，已按实测收窄为两者的并集加边距。延度插件确实使用 ROI（inRoi → pointInPolygon），故收窄生效。"
+  "ductility_v3": {
+    "analysis_fps": 5.0,
+    "actions": {
+      "water": [
+        [
+          466,
+          329
+        ],
+        [
+          941,
+          243
+        ],
+        [
+          951,
+          320
+        ],
+        [
+          477,
+          409
+        ]
+      ],
+      "loading_end": [
+        [
+          461,
+          338
+        ],
+        [
+          566,
+          317
+        ],
+        [
+          584,
+          388
+        ],
+        [
+          473,
+          415
+        ]
+      ],
+      "controls": [
+        [
+          [
+            366,
+            318
+          ],
+          [
+            415,
+            309
+          ],
+          [
+            427,
+            343
+          ],
+          [
+            371,
+            355
+          ]
+        ],
+        [
+          [
+            347,
+            390
+          ],
+          [
+            446,
+            383
+          ],
+          [
+            453,
+            446
+          ],
+          [
+            344,
+            456
+          ]
+        ],
+        [
+          [
+            700,
+            252
+          ],
+          [
+            829,
+            229
+          ],
+          [
+            852,
+            257
+          ],
+          [
+            711,
+            278
+          ]
+        ]
+      ],
+      "mold_landing_zones": [
+        [
+          [
+            476,
+            306
+          ],
+          [
+            697,
+            257
+          ],
+          [
+            722,
+            280
+          ],
+          [
+            478,
+            332
+          ]
+        ],
+        [
+          [
+            615,
+            422
+          ],
+          [
+            817,
+            380
+          ],
+          [
+            854,
+            435
+          ],
+          [
+            656,
+            489
+          ]
+        ]
+      ],
+      "work_station": [
+        [
+          300,
+          118
+        ],
+        [
+          875,
+          104
+        ],
+        [
+          941,
+          262
+        ],
+        [
+          916,
+          314
+        ],
+        [
+          342,
+          360
+        ],
+        [
+          279,
+          290
+        ]
+      ],
+      "mold_site_radius_px": 19,
+      "mold_hand_distance_px": 79,
+      "loading_hand_memory_sec": 9,
+      "lanes": {
+        "far_lane": [
+          -14,
+          6
+        ],
+        "near_lane": [
+          7,
+          25
+        ]
+      },
+      "mold_contact_seconds": 3.5,
+      "reset_home_distance_px": 52
+    },
+    "slider": {
+      "reference_resolution": [
+        960,
+        544
+      ],
+      "water_bath_polygon": [
+        [
+          465,
+          331
+        ],
+        [
+          805,
+          279
+        ],
+        [
+          825,
+          366
+        ],
+        [
+          474,
+          415
+        ]
+      ],
+      "fixed_slider_exclusion_roi": [
+        460,
+        330,
+        505,
+        420
+      ],
+      "axis_start": [
+        480,
+        375
+      ],
+      "axis_end": [
+        780,
+        323
+      ],
+      "coordinate_scale_to_legacy": 2.0,
+      "detector": {
+        "imgsz": 960,
+        "conf": 0.25,
+        "slider_conf": 0.35,
+        "iou": 0.6
+      },
+      "presence_gate": {
+        "require_specimen_after_start": false,
+        "specimen_conf": 0.35,
+        "minimum_center_separation_native_px": 12.0,
+        "minimum_specimen_gap_coverage": 0.5,
+        "maximum_specimen_axis_distance_native_px": 45.0,
+        "reacquire_after_sec": 3.0
+      },
+      "slider_session": {
+        "motion_window_sec": 10.0,
+        "initial_stationary_sec": 3.0,
+        "tracking_max_jump_px": 30.0,
+        "start_movement_px": 5.0,
+        "stop_range_px": 3.0,
+        "stop_stable_sec": 10.0,
+        "missing_hold_sec": 3.0,
+        "pre_roll_sec": 60.0,
+        "post_roll_sec": 30.0
+      },
+      "notes": "Start requires both sliders and an associated specimen. After MOVING, stop requires both sliders only: stationary inter-slider distance for stop_stable_sec means FINISHED, even if asphalt has broken or is no longer detected. Occlusion clears the stationary timer. The end timestamp is the start of the qualifying stationary window; confirmation occurs later. Distance scaled by 2 retains old pixel thresholds."
+    }
   },
-  "debounce": {
-    "enter_s": 10.0,
-    "leave_s": 2.0,
-    "require_empty": true
-  },
-  "configuration_status": "ROI_DERIVED_FROM_REAL_FRAMES; CLASS_NAMES_FROM_MODEL_METADATA",
-  "max_frame_gap_s_note": "送入间隔阈值；与相机配置保持一致（低频送入的试验按实际间隔放大，如 1 fps 用 1.5）",
-  "debounce_note": "在场确认门槛：从首次观察到目标起，连续在场 ≥10.0s 且中间不出现任何一帧“不在场”才确认“进入”。2026-10-13 统一为 10.0s（原 1.0s），与无侧限保持一致 —— 目的是过滤“瞬时闪现/抖动”造成的误计。⚠️ 注意副作用：录像起点 = 首次看到 + (enter_s − session_pre_s)，即比“首次看到”晚 (enter_s − session_pre_s) 秒；若希望从更早开始录，把 session_pre_s 调大（例如 ≥ enter_s）。",
-  "evidence_note": "录像预卷：会话开始前 10.0s 起录。因 enter_s 现为 10.0s（在场需连续 ≥10s 才确认），确认时刻比“首次看到目标”晚 10s；取 session_pre_s = enter_s 后，录像起点正好回到“首次看到目标”那一刻 ✓（原为 5.0s，会比首次看到晚 5s 才开始录 ✗）。若还想把“首次看到之前”也录进去，把本值调到大于 enter_s（例如 15.0）。",
-  "max_frame_gap_s": 0.5,
-  "schema_version": 3,
-  "instance_id": "ductility",
-  "calibrated": true,
-  "note": "算法配置（文件名 = 算法名）：ductility。由原 camera_ductility.json 的实例参数拆出；(camera) 标识与画面尺寸由构造入参给。"
+  "personnel": {
+    "source": "experiment_boxes",
+    "class_id": 4,
+    "confidence": 0.32,
+    "emit_events": false
+  }
 }

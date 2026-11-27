@@ -1,7 +1,9 @@
 {
+  "schema_version": 3,
+  "instance_id": "marshall",
   "model_id": "marshall_model",
-  "min_confidence": 0.4,
   "experiment_type": "marshall",
+  "calibrated": true,
   "roi": [
     [
       0.35,
@@ -22,23 +24,6 @@
   ],
   "roi_rule": "center",
   "min_box_overlap": 0.5,
-  "detector": {
-    "weights": "/opt/lab-edge/models/marshall_yolo11n_v1_best.rknn",
-    "target_classes": [
-      2
-    ],
-    "occluder_classes": [
-      0
-    ],
-    "confidence": 0.4,
-    "imgsz": 640,
-    "device": "0"
-  },
-  "debounce": {
-    "enter_s": 10.0,
-    "leave_s": 2.0,
-    "require_empty": true
-  },
   "wait_next_s": 180.0,
   "evidence": {
     "event_pre_s": 3.0,
@@ -46,32 +31,298 @@
     "session_pre_s": 10.0,
     "session_post_s": 2.0
   },
+  "max_frame_gap_s": 0.5,
+  "frame_size": [
+    2560,
+    1440
+  ],
+  "min_confidence": 0.25,
+  "count_unit": "measurement_cycle",
+  "analysis_fps": 5.0,
+  "detector": {
+    "weights": "/opt/lab-edge/models/marshall_parts_yolo26n_rk3588.rknn",
+    "imgsz": 1280,
+    "confidence": 0.25,
+    "target_classes": [
+      2
+    ],
+    "occluder_classes": [
+      0,
+      1
+    ]
+  },
   "class_names": {
     "0": "hand_or_glove",
     "1": "press_head",
-    "2": "marshall_specimen"
+    "2": "marshall_specimen",
+    "3": "person",
+    "4": "marshall_machine",
+    "5": "water_bath"
   },
-  "class_names_note": "模型元信息里 class1 写作 person_head，经确认系标注笔误，实为 press_head（压头）。本表为准。",
-  "roi_calibration": {
-    "status": "CONFIRMED_BY_USER",
-    "method": "真实视频帧统计（D03_20260810170925.mp4，2560x1440，顺序解码每 60 帧取 1，有效帧 200）+ 叠加图逐帧目视确认",
-    "two_zones": "模型在两处检出 marshall_specimen，且都是真实物体：① 压力机内 —— 中心约 (0.392, 0.327)，框 x 0.375~0.409 y 0.305~0.349，这是试验时试件所在；② 台面上 —— 中心约 (0.371, 0.660)，框 x 0.354~0.388 y 0.625~0.694，是操作台边放置的黑色圆形物件，属于试件等待/放置位置。",
-    "revision_note": "先前版本把 ROI 取在 y 0.50~0.70（即台面区），叠加图显示它落在操作员手臂与台面边缘、完全没罩住压力机 —— 属推导错误。已改为罩住压力机工作区，并经用户对照 t=180s 叠加图确认正确。",
-    "specimen_center_y_pct": [
-      0.326,
-      0.525,
-      0.623,
-      0.662,
-      0.665
-    ]
+  "models": {
+    "parts": {
+      "weights": "/opt/lab-edge/models/marshall_parts_yolo26n_rk3588.rknn",
+      "input_wh": [
+        1280,
+        736
+      ],
+      "classes": 3,
+      "class_map": {
+        "0": 0,
+        "1": 1,
+        "2": 2
+      },
+      "conf": 0.25,
+      "max_det": 100,
+      "iou": 0.6,
+      "head": "yolo26_raw_ltrb"
+    },
+    "equipment": {
+      "weights": "/opt/lab-edge/models/marshall_equipment_yolo26n_rk3588.rknn",
+      "input_wh": [
+        768,
+        448
+      ],
+      "classes": 2,
+      "class_map": {
+        "0": 4,
+        "1": 5
+      },
+      "conf": 0.32,
+      "max_det": 16,
+      "iou": 0.6,
+      "head": "yolo26_raw_ltrb"
+    },
+    "person": {
+      "weights": "/opt/lab-edge/models/yolo26n_person_coco_rk3588.rknn",
+      "input_wh": [
+        640,
+        384
+      ],
+      "classes": 80,
+      "class_map": {
+        "0": 3
+      },
+      "conf": 0.32,
+      "max_det": 16,
+      "iou": 0.6,
+      "head": "yolo26_raw_ltrb"
+    }
   },
-  "count_unit": "sample_cycle",
-  "max_frame_gap_s_note": "送入间隔阈值；与相机配置保持一致（低频送入的试验按实际间隔放大，如 1 fps 用 1.5）",
-  "debounce_note": "在场确认门槛：从首次观察到目标起，连续在场 ≥10.0s 且中间不出现任何一帧“不在场”才确认“进入”。2026-10-13 统一为 10.0s（原 1.0s），与无侧限保持一致 —— 目的是过滤“瞬时闪现/抖动”造成的误计。⚠️ 注意副作用：录像起点 = 首次看到 + (enter_s − session_pre_s)，即比“首次看到”晚 (enter_s − session_pre_s) 秒；若希望从更早开始录，把 session_pre_s 调大（例如 ≥ enter_s）。",
-  "evidence_note": "录像预卷：会话开始前 10.0s 起录。因 enter_s 现为 10.0s（在场需连续 ≥10s 才确认），确认时刻比“首次看到目标”晚 10s；取 session_pre_s = enter_s 后，录像起点正好回到“首次看到目标”那一刻 ✓（原为 5.0s，会比首次看到晚 5s 才开始录 ✗）。若还想把“首次看到之前”也录进去，把本值调到大于 enter_s（例如 15.0）。",
-  "max_frame_gap_s": 0.5,
-  "schema_version": 3,
-  "instance_id": "marshall",
-  "calibrated": true,
-  "note": "算法配置（文件名 = 算法名）：marshall。由原 camera_marshall.json 的实例参数拆出；(camera) 标识与画面尺寸由构造入参给。"
+  "marshall_v2": {
+    "reference_resolution": [
+      2560,
+      1440
+    ],
+    "zones": {
+      "operator_floor": [
+        [
+          777,
+          945
+        ],
+        [
+          1295,
+          770
+        ],
+        [
+          1744,
+          733
+        ],
+        [
+          1895,
+          974
+        ],
+        [
+          1840,
+          1330
+        ],
+        [
+          1580,
+          1439
+        ],
+        [
+          626,
+          1439
+        ]
+      ],
+      "bath_opening": [
+        [
+          429,
+          821
+        ],
+        [
+          557,
+          720
+        ],
+        [
+          775,
+          775
+        ],
+        [
+          651,
+          893
+        ],
+        [
+          529,
+          995
+        ]
+      ],
+      "bench_prep": [
+        [
+          889,
+          727
+        ],
+        [
+          1044,
+          736
+        ],
+        [
+          1134,
+          838
+        ],
+        [
+          1085,
+          986
+        ],
+        [
+          821,
+          965
+        ]
+      ],
+      "press_contact": [
+        [
+          883,
+          381
+        ],
+        [
+          1072,
+          361
+        ],
+        [
+          1095,
+          521
+        ],
+        [
+          1071,
+          570
+        ],
+        [
+          900,
+          563
+        ]
+      ],
+      "control_panel": [
+        [
+          1066,
+          329
+        ],
+        [
+          1131,
+          307
+        ],
+        [
+          1192,
+          407
+        ],
+        [
+          1142,
+          468
+        ],
+        [
+          1097,
+          430
+        ]
+      ]
+    },
+    "bath_light_patches": [
+      [
+        536,
+        805,
+        600,
+        835
+      ],
+      [
+        510,
+        848,
+        559,
+        879
+      ]
+    ],
+    "bath_lid_dark_max": 137,
+    "bath_lid_bright_min": 172,
+    "panel_lamps": [
+      [
+        1108,
+        414,
+        1151,
+        466
+      ],
+      [
+        1158,
+        373,
+        1204,
+        425
+      ]
+    ],
+    "panel_light_min_pixels": 75,
+    "equipment": {
+      "min_confidence": 0.32,
+      "refresh_sec": 0.65,
+      "hold_sec": 1.55,
+      "anchors": {
+        "marshall_machine": [
+          864,
+          194,
+          1240,
+          754
+        ],
+        "water_bath": [
+          185,
+          625,
+          942,
+          1408
+        ]
+      },
+      "min_anchor_iou": 0.5
+    },
+    "temporal": {
+      "person_on": 0.5,
+      "person_off": 2.2,
+      "lid": 0.8,
+      "bath_reach": 0.48,
+      "bath_reach_off": 0.55,
+      "bench": 0.65,
+      "bench_off": 0.65,
+      "panel": 0.36,
+      "panel_off": 0.38,
+      "press_contact": 0.55,
+      "press_contact_off": 0.46,
+      "seated": 0.65,
+      "empty": 1.5,
+      "lamps": 0.6
+    },
+    "activity_display_sec": 3.5,
+    "station_roi": [
+      910,
+      380,
+      1094,
+      546
+    ],
+    "specimen_min_overlap": 0.35,
+    "hand_near_overlap": 0.05,
+    "confidence": {
+      "hand_or_glove": 0.25,
+      "press_head": 0.35,
+      "marshall_specimen": 0.45,
+      "person": 0.32,
+      "marshall_machine": 0.32,
+      "water_bath": 0.32
+    }
+  },
+  "personnel": {
+    "source": "experiment_boxes",
+    "class_id": 3,
+    "confidence": 0.32,
+    "emit_events": false
+  }
 }

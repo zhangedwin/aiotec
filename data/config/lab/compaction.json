@@ -176,5 +176,11 @@
   "schema_version": 3,
   "instance_id": "compaction",
   "calibrated": true,
-  "note": "算法配置（文件名 = 算法名）：compaction。由原 camera_compaction_unconfined.json 的实例参数拆出；(camera) 标识与画面尺寸由构造入参给。"
+  "note": "算法配置（文件名 = 算法名）：compaction。由原 camera_compaction_unconfined.json 的实例参数拆出；(camera) 标识与画面尺寸由构造入参给。",
+  "personnel": {
+    "source": "experiment_boxes",
+    "class_id": 2,
+    "confidence": 0.4,
+    "emit_events": false
+  }
 }
